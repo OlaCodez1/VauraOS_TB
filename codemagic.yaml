@@ -15,9 +15,11 @@ workflows:
       events:
         - push
         - pull_request
-      branches:
-        - main
-        - develop
+      # Move the branch logic into 'branch_filter'
+      branch_filter:
+        include:
+          - main
+          - develop
     scripts:
       - name: Install Linux dependencies
         script: |
