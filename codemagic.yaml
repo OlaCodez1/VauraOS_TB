@@ -1,0 +1,44 @@
+# Codemagic Configuration for VauraOS Taskbar
+# Since this is a Linux Desktop app with custom C++ runner code, 
+# we use the Linux build machine.
+
+workflows:
+  linux-desktop-workflow:
+    name: VauraOS Taskbar Linux Build
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+      groups:
+        - vaura_secrets # Define your signing keys or env vars here
+    triggering:
+      events:
+        - push
+        - pull_request
+      branches:
+        - main
+        - develop
+    scripts:
+      - name: Install Linux dependencies
+        script: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libblkid-dev liblzma-dev \
+                                 libgcrypt20-dev pkg-config clang cmake ninja-build
+      - name: Flutter doctor
+        script: flutter doctor -v
+      - name: Flutter packages get
+        script: flutter pub get
+      - name: Flutter build Linux
+        script: |
+          # Build the release binary
+          flutter build linux --release
+    artifacts:
+      - build/linux/x64/release/bundle/**/*
+    publishing:
+      email:
+        recipients:
+          - olamifymails@gmail.com # OlaCodez
+          - morireakinrele@gmail.com #ItzHaddyCodez
+        notify:
+          success: true
+          failure: true
